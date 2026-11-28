@@ -14,7 +14,7 @@ export async function adversarialApp() {
   const html = `<!doctype html><html><head><title>TRACE owned boundary fixture</title></head><body>
     <label>Ordinary input <input id="ordinary"></label><label>Password <input type="password" id="password"></label>
     <label>Choice <select id="choice"><option>A</option><option>B</option></select></label><label>Enabled <input type="checkbox" id="enabled"></label>
-    <input type="hidden" value="hidden-secret-value"><div data-private id="private">private-visible-value</div>
+    <input type="hidden" value="hidden-secret-value"><div data-private id="private" style="margin: 12px">private-visible-value</div>
     <form><label>Search <input id="search"></label><button>Submit search</button></form>
     <button id="network">Run network cases</button><button id="runtime">Run runtime cases</button><button id="unsupported">Unsupported controls</button>
     <p id="status" role="status">Ready</p><script>

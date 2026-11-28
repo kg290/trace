@@ -17,8 +17,10 @@ for (const name of documents) {
   assert(!/(?:\b[A-Za-z]:[\\/]|file:\/\/|\/Users\/)/i.test(text), `Private machine path in ${name}`);
   assert.equal((text.match(/^```/gm) || []).length % 2, 0, `Unclosed code fence in ${name}`);
   const prose = text.replace(/^```[^\n]*\n[\s\S]*?^```\s*$/gm, '');
-  for (const match of prose.matchAll(/!?\[([^\]]*)\]\(([^)\n]+)\)/g)) {
-    const href = match[2].split('#')[0];
+  const markdownLinks = prose.matchAll(/!?\[[^\]]*\]\(([^)\n]+)\)/g);
+  const htmlImages = prose.matchAll(/<img\b(?:\s+[\w:-]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?)*?\s+src\s*=\s*(?:"([^"]*)"|'([^']*)')/gi);
+  for (const match of [...markdownLinks, ...htmlImages]) {
+    const href = (match[1] ?? match[2]).split('#')[0];
     if (!href || /^(https?:|mailto:)/i.test(href)) continue;
     const target = path.resolve(path.dirname(name), decodeURIComponent(href));
     assert(target.startsWith(root + path.sep), `Link escapes repository: ${name} -> ${href}`);
