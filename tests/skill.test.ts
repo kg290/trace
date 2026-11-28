@@ -43,6 +43,16 @@ test('installation preserves existing skills and removal refuses user edits and 
   await assert.rejects(installSkill(root, '../outside' as any), /Choose/);
 });
 
+test('refusing to uninstall an edited skill preserves the enabled Claude hooks', async t => {
+  const project = await tempRoot(t, 'uninstall-refused');
+  const skill = await installSkill(project, 'claude', { autoCheck: true });
+  const settings = path.join(project, '.claude', 'settings.json');
+  const original = await fs.readFile(settings, 'utf8');
+  await fs.appendFile(path.join(skill, 'SKILL.md'), '\nUser edits\n');
+  await assert.rejects(uninstallSkill(project, 'claude'), /user changes/);
+  assert.equal(await fs.readFile(settings, 'utf8'), original);
+});
+
 test('installation rejects a linked project root before writing through it', async t => {
   const root = await tempRoot(t, 'skill-link');
   const project = path.join(root, 'project'), link = path.join(root, 'linked-project');

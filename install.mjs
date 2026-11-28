@@ -77,8 +77,6 @@ export async function uninstallSkill(project, host = 'codex') {
   await noLinks(project);
   const projectRoot = await fs.realpath(project);
   const destination = path.join(projectRoot, hostFolder(host), 'skills', 'trace'); await noLinks(destination);
-  // Remove the hook first, so a refused file removal never leaves a hook pointing at a missing script.
-  if (host === 'claude') await setAutoCheck(projectRoot, false);
   const marker = path.join(destination, 'trace-owned.json');
   if ((await fs.stat(marker)).size > 5000) throw new Error('Invalid ownership record.');
   const owned = JSON.parse(await fs.readFile(marker, 'utf8'));
@@ -94,6 +92,8 @@ export async function uninstallSkill(project, host = 'codex') {
     const target = path.join(destination, name);
     if ((await fs.stat(target)).size > 20000 || digest(await fs.readFile(target)) !== owned[name]) throw new Error('Skill has user changes; refusing removal.');
   }
+  // Keep hooks on refused removals, but detach them before deleting their script.
+  if (host === 'claude') await setAutoCheck(projectRoot, false);
   for (const name of [...names, 'trace-owned.json']) await fs.unlink(path.join(destination, name));
   for (const name of ['agents', 'references', 'assets']) await fs.rmdir(path.join(destination, name)).catch(error => { if (error.code !== 'ENOENT') throw error; });
   await fs.rmdir(destination); return destination;
