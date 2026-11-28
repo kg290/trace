@@ -8,6 +8,14 @@ import { freezeCheckPlan, executeChecks } from '../dist/checks.js';
 import { Store, json } from '../dist/store.js';
 import type { CheckPlan } from '../src/checks.js';
 
+test('a saved plan cannot grow past the execution reader limit', async t => {
+  const root = await tempRoot(t, 'plan-size'), store = new Store(path.join(root, 'evidence'));
+  await assert.rejects(freezeCheckPlan(store, process.cwd(), { schema: 1, scope: 'Many short values', effects: 'read-only', checks: [
+    { kind: 'http', id: 'read', title: 'Read', expected: 'List', basis: { kind: 'requirement', text: 'Compare the entire list' },
+      url: 'http://127.0.0.1/', method: 'GET', status: 200, jsonEquals: Array(6000).fill(0) }
+  ] }), /serialized plan exceeds/i);
+});
+
 test('split UTF-8 chunks retain exact CLI and HTTP contract values', async t => {
   const root = await tempRoot(t, 'utf8'), project = path.join(root, 'project'); await fs.mkdir(project);
   await fs.writeFile(path.join(project, 'cli.mjs'), "const bytes = Buffer.from('🐛\\n'); process.stdout.write(bytes.subarray(0, 1)); setTimeout(() => process.stdout.write(bytes.subarray(1)), 20);");
