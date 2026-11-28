@@ -24,6 +24,7 @@ const packed = JSON.parse(await command([npm, 'pack', '--ignore-scripts', '--jso
 const tarball = path.join(root, packed.filename);
 await command([npm, 'install', '--prefix', installation, tarball, '--omit=dev', '--ignore-scripts', '--no-audit', '--no-fund', '--cache', cache]);
 const packageRoot = path.join(installation, 'node_modules/trace-local-experiment'), cli = path.join(packageRoot, 'dist/cli.js');
+for (const guide of ['INSTALL.md', 'ROADMAP.md']) assert((await fs.stat(path.join(packageRoot, guide))).isFile());
 await fs.cp('examples/number-kit', project, { recursive: true });
 const common = ['--project', project, '--store', store];
 await command([cli, '--version']); await fs.stat(path.join(packageRoot, 'install.mjs'));
