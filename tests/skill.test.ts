@@ -59,6 +59,16 @@ test('opt-in auto-check adds only its own Claude Code Stop hook, keeps user sett
   assert.deepEqual(JSON.parse(await fs.readFile(settingsFile, 'utf8')), { model: 'kept', hooks: { Stop: [{ hooks: [{ type: 'command', command: 'echo user' }] }] } });
 });
 
+test('disabled hook exits quietly when the event project no longer exists', async t => {
+  const project = await tempRoot(t, 'disabled-hook');
+  const child = promisify(execFile)(process.execPath, [path.resolve('skills/trace/auto-check.mjs')], {
+    env: { ...process.env, TRACE_AUTO_CHECK: '0' }
+  });
+  child.child.stdin!.end(JSON.stringify({ cwd: path.join(project, 'removed'), hook_event_name: 'Stop' }));
+  const { stdout, stderr } = await child;
+  assert.equal(stdout + stderr, '');
+});
+
 test('auto-check hook asks once per changed task and stays quiet otherwise', async t => {
   const project = await tempRoot(t, 'auto-hook'), run = promisify(execFile);
   await run('git', ['init', '-q'], { cwd: project }); await fs.writeFile(path.join(project, 'app.js'), 'one');

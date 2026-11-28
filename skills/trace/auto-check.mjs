@@ -12,11 +12,12 @@ import path from 'node:path';
 
 let input = '';
 for await (const chunk of process.stdin) input += chunk;
+const off = value => /^(0|false|off|no)$/i.test(String(value ?? '').trim());
+if (off(process.env.TRACE_AUTO_CHECK) || off(process.env.CLAUDE_PLUGIN_OPTION_AUTO_CHECK)) process.exit(0);
+
 let event = {};
 try { event = JSON.parse(input || '{}'); } catch {}
 const project = await projectRoot(event.cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd());
-const off = value => /^(0|false|off|no)$/i.test(String(value ?? '').trim());
-if (off(process.env.TRACE_AUTO_CHECK) || off(process.env.CLAUDE_PLUGIN_OPTION_AUTO_CHECK)) process.exit(0);
 const settings = await fs.readFile(path.join(project, '.trace.json'), 'utf8').then(JSON.parse).catch(() => ({}));
 if (settings?.autoCheck === false) process.exit(0);
 if (event.hook_event_name === 'UserPromptSubmit') {
