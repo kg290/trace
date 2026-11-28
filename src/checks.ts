@@ -17,6 +17,7 @@ type Check = Common & (
 );
 export interface CheckPlan { schema: 1; scope: string; effects: 'read-only' | 'local-test-data'; checks: Check[] }
 const MAX_OUTPUT = 16000;
+const MAX_PLAN_RECORD = 40000;
 async function projectPath(project: string, relative: string) {
   if (typeof relative !== 'string' || path.isAbsolute(relative)) throw new Error('Use a project-relative source path.');
   const file = path.resolve(project, relative); await noLinks(file);
@@ -82,13 +83,15 @@ export async function freezeCheckPlan(store: Store, project: string, plan: Check
   await validatePlan(root, plan); const id = randomUUID();
   const frozen = { schema: 1, id, projectIdentity: hash(root), plan };
   const digest = hash(json(frozen));
+  const record = json({ ...frozen, digest });
+  if (Buffer.byteLength(record) > MAX_PLAN_RECORD) throw new Error('Serialized plan exceeds the stored check-plan size limit.');
   const directory = store.dir(id); await fs.mkdir(directory);
-  await atomic(path.join(directory, 'check-plan.json'), json({ ...frozen, digest }));
+  await atomic(path.join(directory, 'check-plan.json'), record);
   return { id, digest };
 }
 export async function executeChecks(store: Store, id: string, options: { project: string; planSha: string; allowLocalExecution: boolean; allowLocalSideEffects: boolean }) {
   const project = await fs.realpath(options.project), directory = store.dir(id);
-  const frozen = JSON.parse(await boundedRead(path.join(directory, 'check-plan.json'), 40000));
+  const frozen = JSON.parse(await boundedRead(path.join(directory, 'check-plan.json'), MAX_PLAN_RECORD));
   const { digest, ...sealed } = frozen;
   if (digest !== options.planSha || hash(json(sealed)) !== digest || hash(project) !== frozen.projectIdentity) throw new Error('Frozen checks or project changed.');
   const plan: CheckPlan = frozen.plan; await validatePlan(project, plan);
