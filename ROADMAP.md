@@ -10,7 +10,7 @@ What's next for TRACE.
 
 ## Now
 
-**Qualify the Codex plugin end to end.** Install from `kg290/trace` with `codex plugin marketplace add`, trust the hook, run a bare `$trace:trace` on the demo, and record the result. Until then the Codex plugin is checked against its schema only.
+**Check the published Codex installation.** Install from `kg290/trace`, trust the hooks, run `$trace:trace` on the profile demo, and record the outcome. A fresh Windows Codex CLI session already loaded the working-tree plugin from a local marketplace, froze criteria before editing, and checked the original receipt at completion. The [prompt hook validation record](docs/VALIDATION.md#prompt-hook-compatibility) covers that local installation.
 
 **Ship the helper inside the plugin.** Plugin users install the helper by hand today. Next: start it lazily, so HTTP, CLI and library checks work with zero dependencies, and offer the Playwright browser as an opt-in download.
 
