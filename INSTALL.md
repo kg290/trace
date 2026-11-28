@@ -28,7 +28,7 @@ codex plugin marketplace add kg290/trace
 codex plugin add trace@trace
 ```
 
-Run `codex`, open `/hooks`, review and trust TRACE's Stop hook, and start a new thread. You can also install from the plugin browser: open `/plugins` and choose **TRACE**. The Codex desktop app picks the plugin up after a restart.
+Run `codex`, open `/hooks`, review and trust both TRACE hooks. `UserPromptSubmit` prepares the criteria before coding and `Stop` requests a check at handoff. Enable the hooks you intend to use, then start a new thread. You can also install from the plugin browser: open `/plugins` and choose **TRACE**. The Codex desktop app picks the plugin up after a restart.
 
 Invoke it as **`$trace:trace`**, or pick TRACE under **`@`**.
 
@@ -43,7 +43,7 @@ node install.mjs --project /path/to/project --agent claude  # one host only (or 
 node install.mjs --project /path/to/project --agent claude --auto-check
 ```
 
-This copies `skills/trace` into the project's `.claude/skills/` and `.agents/skills/` and nothing else: no npm install, no browser download, no global changes. Other agents that read those folders can use it too. If yours doesn't, point it at [`skills/trace/SKILL.md`](skills/trace/SKILL.md) and ask it to install that file as a skill.
+This copies `skills/trace` into the project's `.claude/skills/` and `.agents/skills/` by default. Adding `--auto-check` for Claude Code also registers `UserPromptSubmit` and `Stop` in the project's `.claude/settings.json`. This install leaves global settings alone. Other agents that read those folders can use it too. If yours doesn't, point it at [`skills/trace/SKILL.md`](skills/trace/SKILL.md) and ask it to install that file as a skill.
 
 The installer never overwrites. It refuses to install over an existing skill and refuses to remove files you changed. Use either the plugin or this installer, not both, or TRACE shows up twice.
 
@@ -93,7 +93,7 @@ The check works in git projects. It runs once at the end of a task that changed 
 
 ## Troubleshooting
 
-**The automatic check never runs.** Check that `node --version` works in a non-interactive shell, that the project is a git repository, and (in Codex) that the hook is trusted in `/hooks`. Also make sure neither `TRACE_AUTO_CHECK=0` nor `{"autoCheck": false}` is set.
+**The automatic check never runs.** Check that `node --version` works in a non-interactive shell, that the project is a git repository, and (in Codex) that the hook for the missing behavior is trusted in `/hooks`. Also make sure neither `TRACE_AUTO_CHECK=0` nor `{"autoCheck": false}` is set.
 
 **TRACE appears twice.** You have both the plugin and a per-project install. Run `node install.mjs --project <path> --uninstall`.
 
