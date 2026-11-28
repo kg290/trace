@@ -89,6 +89,15 @@ test('CLI generated files must be regenerated with the exact content; a stale fi
     { id: 'escape', kind: 'node-cli', title: 'Outside file', expected: 'Refused.', basis: { kind: 'requirement', text: 'Stay in the project.' }, entry: 'report.mjs', args: [], exitCode: 0, stdout: '', files: { '../outside.txt': 'x' } }
   ] }), /escapes/);
 });
+test('HTTP GET rejects a request body before freezing unusable criteria', async t => {
+  const root = await tempRoot(t, 'get-body'), store = new Store(path.join(root, 'evidence'));
+  const plan: CheckPlan = { schema: 1, scope: 'Read-only GET', effects: 'read-only', checks: [
+    { kind: 'http', id: 'read', title: 'Read', expected: 'OK', basis: { kind: 'requirement', text: 'Read the current state' },
+      url: 'http://127.0.0.1/', method: 'GET', status: 200, body: null }
+  ] };
+  await assert.rejects(freezeCheckPlan(store, process.cwd(), plan), /GET.*body/);
+});
+
 test('HTTP adapter treats expected error responses correctly and verifies actual state transitions', async t => {
   const root = await tempRoot(t, 'http'); let value = 0;
   const server = createServer((req, res) => { if (req.url === '/reject') { res.writeHead(422).end(JSON.stringify({ error: 'Invalid input' })); return; } if (req.method === 'POST') value++; res.end(JSON.stringify({ value })); });
