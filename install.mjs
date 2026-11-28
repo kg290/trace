@@ -105,7 +105,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     if (values.help) console.log('node install.mjs --project <project> [--agent codex|claude|both] [--auto-check] [--uninstall]\nInstalls the skill only. No npm install, browser download, model calls, or global settings.\n--auto-check (Claude Code only) adds project prompt and Stop hooks for frozen criteria and task-boundary checks.');
     else {
       const hosts = values.agent === 'both' ? ['codex', 'claude'] : [values.agent];
-      for (const host of hosts) console.log(values.uninstall ? await uninstallSkill(values.project, host) : await installSkill(values.project, host, { autoCheck: !!values['auto-check'] && host === 'claude' }));
+      for (const host of hosts) console.log(values.uninstall ? await uninstallSkill(values.project, host) : await installSkill(values.project, host, { autoCheck: !!values['auto-check'] && (values.agent !== 'both' || host === 'claude') }));
     }
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
