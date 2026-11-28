@@ -42,6 +42,7 @@ async function validatePlan(project: string, plan: CheckPlan) {
     if (check.basis.file) { const file = await projectFile(project, check.basis.file); const text = await boundedRead(file, 1_000_000); if (!text.includes(check.basis.text)) throw new Error('The stated contract was not found in its source.'); }
     if (check.kind === 'http') {
       check.url = localUrl(check.url).href;
+      if (check.method === 'GET' && check.body !== undefined) throw new Error('GET checks cannot include a request body.');
       if (!['GET', 'POST', 'PUT', 'PATCH'].includes(check.method) || !Number.isInteger(check.status) || check.status < 200 || check.status > 599 || (check.method !== 'GET' && plan.effects !== 'local-test-data')) throw new Error('HTTP operation needs a valid status and explicit local test-data scope.');
     } else if (check.kind === 'node-cli' || check.kind === 'node-library') {
       const file = await projectFile(project, check.entry); if (!/\.[cm]?js$/.test(file)) throw new Error('The first Node integration supports .js, .mjs and .cjs entry points.');
