@@ -42,7 +42,13 @@ The browser sees raw data while it works. The filtering applies to what's **kept
 - **Location:** outside your project, in a per-user folder by default. The helper refuses a store inside the project.
 - **Integrity:** atomic writes, SHA-256 integrity files, and checks that reject symlinked paths. Private file modes are used where the OS supports them; on Windows, files inherit the parent folder's permissions.
 - **Approval:** raw and agent-readable copies are separate. `revoke <id>` blocks future reads, and `delete <id>` removes the incident.
-- **Limits of deletion:** neither command can take back data that was already read, exported, backed up or pasted into a conversation. TRACE never deletes evidence automatically.
+- **Limits of deletion:** neither command can take back data that was already read, exported, backed up or pasted into a conversation. Captured incidents remain until you delete them.
+
+### Acceptance criteria receipts
+
+Before coding, TRACE can freeze short excerpts of your request, expected outcomes and the checks to run. Use synthetic inputs and omit secrets from those excerpts. The receipt stores them as text under the evidence store's `criteria/` directory. Revoking or deleting an incident leaves its separate task receipt in place.
+
+When TRACE issues a new task ID for a project, it prunes that project's unused IDs older than 30 days. Frozen receipts remain available for later verification.
 
 ## Execution limits
 
