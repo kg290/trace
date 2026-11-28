@@ -15,16 +15,18 @@ try {
   await write({ ok: false, error: sanitize(error instanceof Error ? error.message : 'Library invocation failed') });
   process.exit(1);
 }
+const inputs = JSON.parse(args);
+let value: unknown;
 try {
-  const value = await fn(...JSON.parse(args));
-  const matches = !('throws' in expected) && isDeepStrictEqual(value, expected.equals);
-  const result = JSON.stringify({ ok: true, matches, value: sanitize(value) });
-  if (Buffer.byteLength(result) > 16000) {
-    await write({ ok: true, matches, omitted: 'Library return value exceeds the evidence size limit.' });
-  } else await fs.writeFile(output, result, { flag: 'wx', mode: 0o600 });
+  value = await fn(...inputs);
 } catch (error) {
   const message = error instanceof Error ? error.message : String(error);
-  // An expected error is the contract here, not a failure of the probe.
   if ('throws' in expected) await write({ ok: true, matches: message === expected.throws, threw: sanitize(message) });
   else { await write({ ok: false, error: sanitize(message) }); process.exitCode = 1; }
+  process.exit(process.exitCode ?? 0);
 }
+const matches = !('throws' in expected) && isDeepStrictEqual(value, expected.equals);
+const result = JSON.stringify({ ok: true, matches, value: sanitize(value) });
+if (Buffer.byteLength(result) > 16000) {
+  await write({ ok: true, matches, omitted: 'Library return value exceeds the evidence size limit.' });
+} else await fs.writeFile(output, result, { flag: 'wx', mode: 0o600 });

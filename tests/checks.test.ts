@@ -37,6 +37,17 @@ test('large library evidence cannot masquerade as an expected application error'
   assert.equal(run.results[0].observed.matches, false);
 });
 
+test('an evidence inspection failure cannot satisfy an expected library exception', async t => {
+  const root = await tempRoot(t, 'inspect-probe'), project = path.join(root, 'project'); await fs.mkdir(project);
+  await fs.writeFile(path.join(project, 'index.mjs'), "export function value() { return new Proxy({}, { ownKeys() { throw Error('inspect failed'); } }); }");
+  const store = new Store(path.join(root, 'evidence'));
+  const plan = await freezeCheckPlan(store, project, { schema: 1, scope: 'Returned normally', effects: 'read-only', checks: [
+    { kind: 'node-library', entry: 'index.mjs', exported: 'value', args: [], id: 'throw', title: 'Expected exception', expected: 'Should throw', basis: { kind: 'requirement', text: 'Exception contract' }, throws: 'inspect failed' }
+  ] });
+  const run = await executeChecks(store, plan.id, { project, planSha: plan.digest, allowLocalExecution: true, allowLocalSideEffects: false });
+  assert.equal(run.results[0].status, 'blocked');
+});
+
 test('bounded library evidence cannot weaken the comparison of a long result', async t => {
   const root = await tempRoot(t, 'probe'), project = path.join(root, 'project'); await fs.mkdir(project);
   await fs.writeFile(path.join(project, 'index.mjs'), "export function value() { return 'x'.repeat(1400); }");
