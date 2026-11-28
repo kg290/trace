@@ -17,9 +17,11 @@ try {
 }
 try {
   const value = await fn(...JSON.parse(args));
-  const result = JSON.stringify({ ok: true, matches: !('throws' in expected) && isDeepStrictEqual(value, expected.equals), value: sanitize(value) });
-  if (Buffer.byteLength(result) > 16000) throw new Error('Library result exceeds the bounded JSON interface.');
-  await fs.writeFile(output, result, { flag: 'wx', mode: 0o600 });
+  const matches = !('throws' in expected) && isDeepStrictEqual(value, expected.equals);
+  const result = JSON.stringify({ ok: true, matches, value: sanitize(value) });
+  if (Buffer.byteLength(result) > 16000) {
+    await write({ ok: true, matches, omitted: 'Library return value exceeds the evidence size limit.' });
+  } else await fs.writeFile(output, result, { flag: 'wx', mode: 0o600 });
 } catch (error) {
   const message = error instanceof Error ? error.message : String(error);
   // An expected error is the contract here, not a failure of the probe.
