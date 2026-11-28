@@ -7,6 +7,13 @@ import { promisify } from 'node:util';
 import path from 'node:path';
 import { installSkill, uninstallSkill } from '../install.mjs';
 
+test('standalone installer rejects auto-check for an explicitly Codex-only install', async t => {
+  const project = await tempRoot(t, 'codex-auto-check');
+  const run = promisify(execFile);
+  await assert.rejects(run(process.execPath, ['install.mjs', '--project', project, '--agent', 'codex', '--auto-check']), /only supported for Claude Code/);
+  assert.deepEqual(await fs.readdir(project), []);
+});
+
 test('standalone installer supplies both host skills without npm dependencies or a built helper', async t => {
   const root = await tempRoot(t, 'native-install'), source = path.join(root, 'source'), project = path.join(root, 'project');
   await fs.mkdir(source); await fs.mkdir(project); await fs.copyFile('install.mjs', path.join(source, 'install.mjs')); await fs.cp('skills', path.join(source, 'skills'), { recursive: true });
